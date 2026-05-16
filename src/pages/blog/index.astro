@@ -1,0 +1,18 @@
+---
+import PostList from '@/components/PostList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllPosts } from '@/lib/posts';
+
+const posts = await getAllPosts();
+---
+
+<BaseLayout title="文章" description="Rookie Blog 的全部文章。">
+  <section class="page-heading">
+    <div class="section-kicker">Archive</div>
+    <h1>全部文章</h1>
+    <p>按发布时间倒序排列。新的想法先在这里出现，成熟之后再慢慢长成系列。</p>
+  </section>
+  <section class="section">
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>

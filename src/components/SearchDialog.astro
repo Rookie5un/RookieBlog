@@ -1,0 +1,103 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="search-backdrop" data-search-backdrop hidden></div>
+<section class="search-dialog" data-search-dialog hidden aria-label="站内搜索">
+  <div class="search-box">
+    <label class="sr-only" for="site-search">搜索文章</label>
+    <input id="site-search" type="search" placeholder="搜索文章、标签或关键词" autocomplete="off" data-search-input />
+    <button class="text-button" type="button" data-search-close>关闭</button>
+  </div>
+  <div class="search-results" data-search-results>
+    <p class="muted">输入关键词后开始搜索。</p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ base }}>
+  const dialog = document.querySelector('[data-search-dialog]');
+  const backdrop = document.querySelector('[data-search-backdrop]');
+  const input = document.querySelector('[data-search-input]');
+  const results = document.querySelector('[data-search-results]');
+  const openButtons = document.querySelectorAll('[data-search-open]');
+  const closeButton = document.querySelector('[data-search-close]');
+  let pagefind;
+
+  async function loadPagefind() {
+    if (pagefind) return pagefind;
+    try {
+      pagefind = await import(`${base}pagefind/pagefind.js`);
+      await pagefind.options({
+        excerptLength: 24,
+        baseUrl: base,
+      });
+      return pagefind;
+    } catch {
+      return null;
+    }
+  }
+
+  function openSearch() {
+    dialog.hidden = false;
+    backdrop.hidden = false;
+    document.documentElement.classList.add('search-open');
+    requestAnimationFrame(() => input.focus());
+  }
+
+  function closeSearch() {
+    dialog.hidden = true;
+    backdrop.hidden = true;
+    document.documentElement.classList.remove('search-open');
+  }
+
+  function renderIdle(text) {
+    results.innerHTML = `<p class="muted">${text}</p>`;
+  }
+
+  async function runSearch() {
+    const query = input.value.trim();
+    if (!query) {
+      renderIdle('输入关键词后开始搜索。');
+      return;
+    }
+
+    const api = await loadPagefind();
+    if (!api) {
+      renderIdle('搜索索引会在执行 npm run build 后生成。');
+      return;
+    }
+
+    const search = await api.search(query);
+    const data = await Promise.all(search.results.slice(0, 8).map((result) => result.data()));
+
+    if (!data.length) {
+      renderIdle('没有找到匹配内容。');
+      return;
+    }
+
+    results.innerHTML = data
+      .map((item) => {
+        const url = item.url.startsWith(base) ? item.url : `${base}${item.url.replace(/^\//, '')}`;
+        return `
+          <a class="search-result" href="${url}">
+            <strong>${item.meta?.title ?? item.url}</strong>
+            <span>${item.excerpt ?? ''}</span>
+          </a>
+        `;
+      })
+      .join('');
+  }
+
+  openButtons.forEach((button) => button.addEventListener('click', openSearch));
+  closeButton?.addEventListener('click', closeSearch);
+  backdrop?.addEventListener('click', closeSearch);
+  input?.addEventListener('input', runSearch);
+
+  window.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      openSearch();
+    }
+    if (event.key === 'Escape' && !dialog.hidden) closeSearch();
+  });
+</script>

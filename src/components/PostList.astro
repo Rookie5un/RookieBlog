@@ -1,0 +1,34 @@
+---
+import { ArrowUpRight } from 'lucide-astro';
+import { withBase } from '@/lib/paths';
+import type { Post } from '@/lib/posts';
+import { formatDate, getReadingTime } from '@/lib/posts';
+
+interface Props {
+  posts: Post[];
+  showExcerpt?: boolean;
+}
+
+const { posts, showExcerpt = true } = Astro.props;
+---
+
+<div class="post-list">
+  {
+    posts.map((post) => (
+      <article class="post-row">
+        <a href={withBase(`/blog/${post.id}/`)} aria-label={`阅读 ${post.data.title}`}>
+          <div>
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            <h2>{post.data.title}</h2>
+            {showExcerpt && <p>{post.data.description}</p>}
+            <div class="tag-line">
+              {post.data.tags.map((tag) => <span>{tag}</span>)}
+              <span>{getReadingTime(post.body)}</span>
+            </div>
+          </div>
+          <ArrowUpRight class="row-arrow" size={22} />
+        </a>
+      </article>
+    ))
+  }
+</div>

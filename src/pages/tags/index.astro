@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllPosts, getTagStats } from '@/lib/posts';
+import { withBase } from '@/lib/paths';
+
+const posts = await getAllPosts();
+const tags = getTagStats(posts);
+---
+
+<BaseLayout title="标签" description="按标签浏览 Rookie Blog。">
+  <div class="page-surface">
+    <section class="page-heading">
+      <div class="section-kicker">Topics</div>
+      <h1>标签</h1>
+      <p>从一个关键词开始，找到一组相关的问题、经验和解决方案。</p>
+    </section>
+    <section class="section">
+      <div class="tag-grid">
+        {tags.map(({ tag, count, slug }) => (
+          <a class="tag-card" href={withBase(`/tags/${slug}/`)}>
+            <strong>{tag}</strong>
+            <span>{count} 篇</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,86 @@
+---
+import { ArrowRight, Search } from 'lucide-astro';
+import PostList from '@/components/PostList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/site';
+import { getAllPosts, getTagStats } from '@/lib/posts';
+import { withBase } from '@/lib/paths';
+
+const posts = await getAllPosts();
+const featuredPosts = posts.slice(0, 4);
+const tags = getTagStats(posts).slice(0, 6);
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="hero" style={`--hero-image: url('${withBase('/images/hero-writing-desk.png')}')`}>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker">Rookie5un / Personal Notes</div>
+        <h1>把学到的东西，写成能再次出发的路标。</h1>
+        <p>这里记录开发实践、项目复盘、工具链笔记和那些暂时还没想透，但值得继续追问的问题。</p>
+        <div class="hero-actions">
+          <a class="primary-link" href={withBase('/blog/')}>
+            开始阅读
+            <ArrowRight size={18} />
+          </a>
+          <button class="secondary-link" type="button" data-search-open>
+            <Search size={17} />
+            搜索文章
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Latest</div>
+        <h2>最近写下的内容</h2>
+      </div>
+      <p>先把手边的小问题讲清楚，再慢慢把它们连成完整的地图。</p>
+    </div>
+    <PostList posts={featuredPosts} />
+  </section>
+
+  <section class="notes-band">
+    <div class="section">
+      <div>
+        <div class="section-kicker">Method</div>
+        <h2>这个博客会怎样生长</h2>
+      </div>
+      <div class="note-stack">
+        <div class="note-line">
+          <strong>工程实践</strong>
+          <p>记录真实项目里的取舍、踩坑和修正过程，不只留下结论。</p>
+        </div>
+        <div class="note-line">
+          <strong>学习路径</strong>
+          <p>把零散知识整理成可复用的路线，让下一次学习更轻一点。</p>
+        </div>
+        <div class="note-line">
+          <strong>长期笔记</strong>
+          <p>允许文章持续更新，保留想法变化的痕迹。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-kicker">Tags</div>
+        <h2>从主题进入</h2>
+      </div>
+      <p>文章会围绕这些主题慢慢聚拢。标签不是分类墙，更像一组线索。</p>
+    </div>
+    <div class="tag-grid">
+      {tags.map(({ tag, count, slug }) => (
+        <a class="tag-card" href={withBase(`/tags/${slug}/`)}>
+          <strong>{tag}</strong>
+          <span>{count} 篇</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

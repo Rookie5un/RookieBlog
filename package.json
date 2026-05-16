@@ -1,0 +1,31 @@
+{
+  "name": "rookieblog",
+  "version": "1.0.0",
+  "description": "Rookie5un 的个人博客，使用 Astro 构建并部署到 GitHub Pages。",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist --output-subdir pagefind",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "keywords": [
+    "astro",
+    "blog",
+    "github-pages"
+  ],
+  "author": "Rookie5un",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/mdx": "^5.0.6",
+    "@astrojs/rss": "^4.0.18",
+    "@astrojs/sitemap": "^3.7.2",
+    "astro": "^6.3.3",
+    "lucide-astro": "^0.556.0",
+    "pagefind": "^1.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PostList from '@/components/PostList.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllPosts, getTagStats, slugifyTag } from '@/lib/posts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getAllPosts();
+  return getTagStats(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: {
+      tag,
+      posts: posts.filter((post) => post.data.tags.some((item) => slugifyTag(item) === slug)),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`标签：${tag}`} description={`浏览 ${tag} 相关的文章。`}>
+  <section class="page-heading">
+    <div class="section-kicker">Topic</div>
+    <h1>{tag}</h1>
+    <p>这个主题下共有 {posts.length} 篇文章。</p>
+  </section>
+  <section class="section">
+    <PostList posts={posts} />
+  </section>
+</BaseLayout>

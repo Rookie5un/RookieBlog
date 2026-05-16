@@ -1,0 +1,33 @@
+---
+import { Github } from 'lucide-astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/lib/site';
+---
+
+<BaseLayout title="关于" description="关于 Rookie Blog 和这个站点的写作方向。">
+  <div class="page-surface">
+    <section class="page-heading">
+      <div class="section-kicker">About</div>
+      <h1>关于这个博客</h1>
+      <p>这里是 Rookie5un 的个人写作空间，用来保存学习、开发和思考过程中的可靠痕迹。</p>
+    </section>
+
+    <section class="section about-grid">
+      <div class="about-copy">
+        <p>我会把这个博客当作长期笔记来维护：不是只展示漂亮结果，也会记录问题是怎么出现的、为什么做某个选择，以及后来有没有改变主意。</p>
+        <p>内容会从前端、工程化、部署、AI 工具使用和项目复盘开始。文章不追求一次写成定论，更希望每次更新都能让下一次行动更清楚。</p>
+        <p>如果你正在看某篇文章，也欢迎通过评论区继续讨论。这个站点已经接入 Giscus，等仓库 Discussions 开启后就可以直接使用 GitHub 账号评论。</p>
+      </div>
+      <aside class="about-aside">
+        <h2>站点信息</h2>
+        <p>源码托管在 GitHub，使用 Astro 生成静态页面，Pagefind 提供站内搜索，GitHub Pages 负责发布。</p>
+        <p>
+          <a href={SITE.github}>
+            <Github size={18} />
+            查看仓库
+          </a>
+        </p>
+      </aside>
+    </section>
+  </div>
+</BaseLayout>
